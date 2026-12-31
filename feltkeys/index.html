@@ -106,7 +106,7 @@ nav{background:linear-gradient(165deg,#ffffffd9,#f1eaffa6)}:root[data-theme=nigh
 <div class="row"><span>Bars</span><input id="from" type="number" min="1" aria-label="From bar"><span>to</span><input id="to" type="number" min="1" aria-label="To bar"></div>
 <label class="row"><span>Repeat these bars</span><input id="loop" type="checkbox"></label><label class="row"><span>Show note names</span><input id="nn" type="checkbox"></label>
 <div class="row"><span>MIDI keyboard</span><button id="midi">Connect</button></div><label class="row" id="viaR" hidden><span>Previews play on the keyboard</span><input id="via" type="checkbox"></label><div class="row" id="loudR" hidden><label for="loud">Keyboard loudness</label><input id="loud" type="range" min="0" max="100" step="5"></div><p class="note" id="inp">Press play and use your own piano. The microphone hears which notes you play.</p><button class="go" id="ok" style="width:100%;margin-top:8px">Done</button></dialog>
-<dialog id="updates" aria-label="App updates"><h2>App updates</h2><p class="note" id="ver" role="status"></p><div class="row"><label for="ukey">GitHub key</label><input id="ukey" type="password" autocomplete="off" style="flex:1;min-width:0"></div><p class="note">A read-only key for the Feltkeys repository. It stays on this phone.</p><button id="ucheck" style="width:100%;margin-top:8px">Check for updates</button><button class="go" id="uok" style="width:100%;margin-top:10px">Done</button></dialog>
+<dialog id="updates" aria-label="App updates"><h2>App updates</h2><p class="note" id="ver" role="status"></p><button id="ucheck" style="width:100%;margin-top:8px">Check for updates</button><button class="go" id="uok" style="width:100%;margin-top:10px">Done</button></dialog>
 <dialog id="res" aria-label="Result"><h2 id="rt"></h2><div id="pc"></div><p id="rm"></p><button class="go" id="weak"></button><button id="redo">Play it again</button><button id="done">Back to the piece</button></dialog>
 <script src="songs.js"></script><script src="ear-w.js"></script><script src="ear.js"></script>
 <script>{
@@ -421,10 +421,10 @@ $('open').onclick=()=>{go('play');reset();start()};$('set').onclick=()=>{stop();
 if(window.FeltNative)FeltNative.midi();
 if(window.FeltNative){$('flip').hidden=false;$('flip').onclick=()=>FeltNative.turn(innerWidth>innerHeight?1:2)}
 // ---- app updates (Updater.java does the work)
-if(window.FeltUpdate){const u=$('upd'),say=t=>$('ver').textContent=`Version ${FeltUpdate.version()}. ${t}`,hint=()=>$('ukey').placeholder=FeltUpdate.hasKey()?'Saved':'Paste it here';
+if(window.FeltUpdate){const u=$('upd'),say=t=>$('ver').textContent=`Version ${FeltUpdate.version()}. ${t}`;
  window.feltUpdate=(kind,t)=>{u.disabled=kind==='busy';if(kind==='new'){u.hidden=false;u.textContent='Update to '+t;t=`Version ${t} is ready. Press Update on the first page.`}else if(!u.hidden&&kind!=='ok')u.textContent=kind==='busy'?t:'Try the update again';say(t);if(kind==='error'&&!u.hidden&&!$('updates').open)$('updates').showModal()};
- $('app').hidden=false;$('app').onclick=()=>{hint();$('updates').showModal()};$('uok').onclick=()=>$('updates').close();u.onclick=()=>FeltUpdate.update();
- $('ucheck').onclick=()=>{const k=$('ukey').value;if(k&&!FeltUpdate.saveKey(k)){say('That does not look like a GitHub key.');return}$('ukey').value='';hint();if(!FeltUpdate.hasKey()){say('Paste your GitHub key first.');return}say('Checking…');FeltUpdate.check(true)};
+ $('app').hidden=false;$('app').onclick=()=>$('updates').showModal();$('uok').onclick=()=>$('updates').close();u.onclick=()=>FeltUpdate.update();
+ $('ucheck').onclick=()=>{say('Checking…');FeltUpdate.check(true)};
  say('');FeltUpdate.check(false)}
 chips();face(false);
 {const id=pref.song;load(id).then(()=>S||load('l1')).then(show)};show();requestAnimationFrame(frame);

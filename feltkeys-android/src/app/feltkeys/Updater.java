@@ -12,33 +12,27 @@ import java.util.Arrays;
 import java.util.concurrent.*;
 import org.json.*;
 
-/** Finds a newer release in the private GitHub repository and hands it to Android's installer. The only code that uses the network. */
+/** Finds a newer release in the GitHub repository and hands it to Android's installer. The only code that uses the network. */
 public class Updater {
   static final String API = "https://api.github.com/", REPO = "procket-studios/feltkeys";
   final Main app;
   final ExecutorService work = Executors.newSingleThreadExecutor();
   String apk, found; // the newer release, once there is one
 
-  Updater(Main a) { app = a; }
-
-  // Kept out of Android's cloud backup, and never handed back to the page.
-  File keyFile() { return new File(app.getNoBackupFilesDir(), "update-key"); }
-
-  @JavascriptInterface public boolean hasKey() { return keyFile().exists(); }
-  @JavascriptInterface public boolean saveKey(String k) {
-    if (!k.trim().matches("\\w{20,255}")) return false;
-    try { Files.write(keyFile().toPath(), k.trim().getBytes("UTF-8")); return true; } catch (IOException e) { return false; }
+  Updater(Main a) {
+    app = a;
+    new File(a.getNoBackupFilesDir(), "update-key").delete(); // 2.7 and 2.8 kept a GitHub key here; the repository is public now
   }
+
   @JavascriptInterface public String version() {
     try { return app.getPackageManager().getPackageInfo(app.getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return "0"; }
   }
 
   // asked: the user pressed the button, so say what went wrong. The check on opening stays quiet.
   @JavascriptInterface public void check(final boolean asked) {
-    if (!hasKey()) return;
     work.execute(new Runnable() { @Override public void run() {
       try {
-        HttpURLConnection c = open(API + "repos/" + REPO + "/releases/latest", key(), "application/vnd.github+json");
+        HttpURLConnection c = open(API + "repos/" + REPO + "/releases/latest", "application/vnd.github+json");
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         try (InputStream in = c.getInputStream()) { copy(in, o, 0); }
         JSONObject r = new JSONObject(o.toString("UTF-8"));
@@ -58,7 +52,7 @@ public class Updater {
       File f = new File(app.getCacheDir(), "update.apk");
       try {
         say("busy", "Downloading…");
-        HttpURLConnection c = open(apk, key(), "application/octet-stream");
+        HttpURLConnection c = open(apk, "application/octet-stream");
         try (InputStream in = c.getInputStream(); OutputStream o = new FileOutputStream(f)) { copy(in, o, c.getContentLength()); }
         if (!ours(f)) { say("error", "That download is not a genuine Feltkeys update, so it was not opened."); return; }
         install(f);
@@ -98,8 +92,6 @@ public class Updater {
     }
   }
 
-  String key() throws IOException { return new String(Files.readAllBytes(keyFile().toPath()), "UTF-8"); }
-
   void copy(InputStream in, OutputStream o, int size) throws IOException {
     byte[] b = new byte[65536];
     long done = 0, shown = 0;
@@ -120,13 +112,12 @@ public class Updater {
 
   static String why(Exception e) {
     int c = e instanceof Refused ? ((Refused) e).code : 0;
-    return c == 401 ? "GitHub did not accept the key. It may have expired: make a new one and paste it here."
-        : c == 403 || c == 404 ? "This key cannot see the Feltkeys releases. It needs read access to Contents."
+    return c == 403 || c == 429 ? "GitHub is getting too many requests from this network. Try again in an hour."
         : c > 0 ? "GitHub is having trouble. Try again later." : "Could not reach GitHub. Check your internet connection.";
   }
 
-  // Follows redirects by hand: downloads move to another host, which must not be given the key.
-  static HttpURLConnection open(String url, String key, String accept) throws IOException {
+  // Follows redirects by hand, so a download can never move to an insecure address.
+  static HttpURLConnection open(String url, String accept) throws IOException {
     URL u = new URL(url);
     for (int i = 0; i < 5; i++) {
       HttpURLConnection c = (HttpURLConnection) u.openConnection();
@@ -135,7 +126,6 @@ public class Updater {
       c.setReadTimeout(30000);
       c.setRequestProperty("Accept", accept);
       c.setRequestProperty("User-Agent", "Feltkeys");
-      if (key != null) c.setRequestProperty("Authorization", "Bearer " + key);
       int s = c.getResponseCode();
       if (s == 200) return c;
       String to = c.getHeaderField("Location");
@@ -143,7 +133,6 @@ public class Updater {
       if (s < 300 || s > 399 || to == null) throw new Refused(s);
       URL n = new URL(u, to);
       if (!n.getProtocol().equals(u.getProtocol())) throw new IOException("Insecure redirect");
-      if (!n.getAuthority().equals(u.getAuthority())) key = null;
       u = n;
     }
     throw new IOException("Too many redirects");
