@@ -38,7 +38,9 @@ public class Main extends Activity {
     s.setDomStorageEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setAllowFileAccess(false);
+    s.setBlockNetworkLoads(true); // the page itself stays offline; only Updater uses the network
     web.addJavascriptInterface(this, "FeltNative");
+    web.addJavascriptInterface(new Updater(this), "FeltUpdate");
     web.setWebViewClient(new WebViewClient() {
       // A made-up https host served from the app's own files: the microphone needs a secure page.
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
