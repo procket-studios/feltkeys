@@ -46,11 +46,11 @@
 
 <img src="docs/update.png" alt="An Update button on the first page" width="230" align="right">
 
-From version 2.7, Feltkeys looks for new versions when it opens and shows an **Update** button. This repository is private, so the app needs a read-only key:
+From version 2.7, Feltkeys looks for new versions when it opens and shows an **Update** button. For now, the app needs a free GitHub key to check for them:
 
 1. On GitHub, [make a fine-grained token](https://github.com/settings/personal-access-tokens/new).
-2. Under **Repository access**, choose **Only select repositories** and pick this one.
-3. Under **Permissions**, add **Contents** with **Read-only** access. Give it nothing else.
+2. Under **Repository access**, leave **Public repositories** selected.
+3. Add no permissions, then generate the token.
 4. In Feltkeys, tap the download arrow on the first page and paste the key.
 
 The key stays on the phone and is left out of Android's backups. Before opening an update, the app checks that it was signed with the same key as the installed version.
