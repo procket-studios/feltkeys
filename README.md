@@ -23,11 +23,9 @@
 
 ## Three ways to play
 
-| | |
-|---|---|
-| **Learn** | Waits for each note and corrects you |
-| **Perform** | Follow the tempo, loudness and pedal, then get a score |
-| **Preview** | Hear the piece on a concert grand, or on your own digital piano |
+- **Learn** waits for each note and corrects you.
+- **Perform** follows your tempo, loudness and pedalling, then gives you a score.
+- **Preview** plays the piece on a concert grand, or on your own digital piano.
 
 ## Made for real practice
 
