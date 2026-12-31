@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('http://localhost:8123/');await p.waitForFunction(()=>window.__t&&__t.st.S);
+const W={turca:0,elise:0,k545:0,minuet:0,fantimp:0,hr2:0,rac32:1,ses5:1,hung5:1,noct481:1,kin7:0,lacampanella:1,rac235:1,arab1:0},o={};const oc=s=>s.some(([m])=>s.some(([q])=>q===m+12));
+for(const id in W){const r=await p.evaluate(async id=>{try{await __t.load(id,true)}catch{return null}if(__t.st.S.id!==id)return null;document.querySelector('#mode [data-v=learn]').click();document.querySelector('#hand [data-v=B]').click();return __t.st.steps.map(s=>[s.t,s.n.map(n=>[n.m,n.t-s.t>0?n.t-s.t:0])])},id);if(!r){console.log('no',id);continue}
+const L=24,best=(k)=>{let bi=0,bs=-1;for(let i=0;i+L<r.length;i++){const c=r.slice(i,i+L).filter(s=>oc(s[1])).length;if(c>bs){bs=c;bi=i}}return[bi,bs]};const[bi,bs]=best();o[id]=[[0,r.slice(0,L)],[bi,r.slice(bi,bi+L)]];console.log(id,r.length,'octave window at',bi,'with',bs,'of',L)}
+fs.writeFileSync('ml/oct.json',JSON.stringify(o));await b.close()})()

@@ -1,0 +1,20 @@
+# The signing key and its password. Never commit these.
+*.jks
+*.keystore
+key.pass
+# Built apps go in Releases
+*.apk
+*.idsig
+out/
+# Music data and recordings stay out of the repository
+feltkeys/pieces/
+feltkeys/songs.js
+feltkeys/covers/
+feltkeys/piano/
+*.pkl
+*.mid
+*.wav
+*.mp3
+# Notes that came with the handoff
+HANDOFF.md
+page-generator/
