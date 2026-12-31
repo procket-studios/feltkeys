@@ -2,7 +2,7 @@
 
 <p align="center"><a href="../../releases/latest"><img src="docs/download.png" alt="Download for Android" width="330"></a></p>
 
-<p align="center"><b>786 pieces and lessons</b> &nbsp;·&nbsp; <b>Works with any piano</b> &nbsp;·&nbsp; <b>Listens on your phone, not in the cloud</b></p>
+<p align="center"><b>799 pieces and lessons</b> &nbsp;·&nbsp; <b>Works with any piano</b> &nbsp;·&nbsp; <b>Listens on your phone, not in the cloud</b></p>
 
 <br>
 
@@ -76,4 +76,4 @@ This needs a JDK and the Android SDK; the copies inside Unity's Android module w
 
 ## Credits
 
-All compositions are in the public domain. Scores come from the [MuseTrainer library](https://github.com/musetrainer/library), Craig Stuart Sapp's [Humdrum editions](https://github.com/craigsapp) and the [ASAP dataset](https://github.com/fosfrancesco/asap-dataset) (the last two CC BY-NC-SA 4.0), and [Bernd Krueger](http://www.piano-midi.de) (CC BY-SA), all adapted. Note listening was trained on [MAESTRO](https://magenta.tensorflow.org/datasets/maestro) (CC BY-NC-SA 4.0). Piano sound: [Salamander Grand Piano](https://github.com/Tonejs/audio/tree/master/salamander) by Alexander Holm (CC BY 3.0), shortened. Not for commercial use.
+All compositions are in the public domain. Scores come from the [MuseTrainer library](https://github.com/musetrainer/library), Craig Stuart Sapp's [Humdrum editions](https://github.com/craigsapp) and the [ASAP dataset](https://github.com/fosfrancesco/asap-dataset) (the last two CC BY-NC-SA 4.0), and [Bernd Krueger](http://www.piano-midi.de) (CC BY-SA), all adapted. Carmen (typeset by Alex O’S) and The Blue Danube (N. Kouremenos) come from the [Mutopia Project](https://www.mutopiaproject.org) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), adapted), and the other orchestra tunes from its public-domain scores. Carol of the Bells was arranged for this app, its TikTok version with ChatGPT. Note listening was trained on [MAESTRO](https://magenta.tensorflow.org/datasets/maestro) (CC BY-NC-SA 4.0). Piano sound: [Salamander Grand Piano](https://github.com/Tonejs/audio/tree/master/salamander) by Alexander Holm (CC BY 3.0), shortened. Not for commercial use.
