@@ -179,18 +179,20 @@ function place(t){const[,,a]=range(),end=steps.at(-1)?.t??a;pos=Math.min(end,Mat
 function settle(){on=resume;resume=false;last=performance.now();tell()}
 function reset(){drag=null;resume=false;goal=-1e9;const[,,a,b]=range();wrong={};stepBad=false;si=0;steps=[];
  for(const n of N){n.hit=n.miss=n.done=false;n.of=null;n.use=n.s>=a-1&&n.s<b-1}
- for(const n of N.filter(n=>n.use&&!n.o&&mineN(n)).sort((x,y)=>x.s-y.s||x.t-y.t||x.m-y.m)){const s=steps.at(-1);
-  if(s&&n.s-s.t<=(SONGS.includes(S)?JOIN:7)){const twin=s.n.find(q=>q.m===n.m);if(twin)n.of=twin;else s.n.push(n)}else steps.push({t:n.s,n:[n],x:[]})}
+ // Learn waits for every note, trills too; Perform does not score the extras
+ const extra=n=>n.o&&pref.mode!=='learn';
+ for(const n of N.filter(n=>n.use&&!extra(n)&&mineN(n)).sort((x,y)=>x.s-y.s||x.t-y.t||x.m-y.m)){const s=steps.at(-1);
+  if(s&&n.s-s.t<=(SONGS.includes(S)?JOIN:7)){const twin=s.n.find(q=>q.m===n.m&&Math.abs(q.t-n.t)<=JOIN);if(twin)n.of=twin;else s.n.push(n)}else steps.push({t:n.s,n:[n]})}
  // extras go with the move they decorate
- {let i=0;for(const n of N.filter(n=>n.use&&n.o&&mineN(n)).sort((x,y)=>x.s-y.s)){while(i<steps.length-1&&steps[i+1].t<=n.s+JOIN)i++;const s=steps[i];if(s){s.x.push(n.m);if(n.small&&n.t<s.t)(s.small??={})[n.h]=true;n.of=s.n.find(q=>q.h===n.h)||s.n[0]}}}
+ {let i=0;for(const n of N.filter(n=>n.use&&extra(n)&&mineN(n)).sort((x,y)=>x.s-y.s)){while(i<steps.length-1&&steps[i+1].t<=n.s+JOIN)i++;const s=steps[i];if(s)n.of=s.n.find(q=>q.h===n.h)||s.n[0]}}
  for(const s of steps)s.at=Math.min(...s.n.map(n=>n.t));
  pos=a-Math.min(480,3*bpt());lastBeat=Math.floor(pos/TPB);tell()}
 const text=s=>s?s.n.filter(n=>!n.hit).map(n=>`${name(n.m)}${finger(n)?` (finger ${finger(n)})`:''} ${n.h?'left':'right'}`).join(', '):'';
 function tell(x){if(x){$('say').textContent=x;return}
- if(pref.mode==='learn'&&steps[si]){$('say').replaceChildren('Play',...[1,0].flatMap(h=>{const ns=steps[si].n.filter(n=>n.h===h&&!n.hit).sort((a,b)=>a.t-b.t||a.m-b.m);if(!ns.length)return[];const b=document.createElement('b'),t=document.createElement('small');b.className=h?'l':'';t.textContent=` ${h?'left':'right'}${ns.length===1&&finger(ns[0])?' '+finger(ns[0]):''}${new Set(ns.map(n=>n.t)).size>2?', rolled':''}${steps[si].small?.[h]?', small notes first':''}`;b.append(ns.map(n=>name(n.m)).join(' '),t);return[b]}));return}
+ if(pref.mode==='learn'&&steps[si]){$('say').replaceChildren('Play',...[1,0].flatMap(h=>{const ns=steps[si].n.filter(n=>n.h===h&&!n.hit).sort((a,b)=>a.t-b.t||a.m-b.m);if(!ns.length)return[];const b=document.createElement('b'),t=document.createElement('small');b.className=h?'l':'';t.textContent=` ${h?'left':'right'}${ns.length===1&&finger(ns[0])?' '+finger(ns[0]):''}${new Set(ns.map(n=>n.t)).size>2?', rolled':''}${ns.some(n=>n.small)?', small notes first':''}`;b.append(ns.map(n=>name(n.m)).join(' '),t);return[b]}));return}
  $('say').textContent=pref.mode==='learn'?`Next: ${text(steps[si])||'finished'}`:pref.mode==='perform'?'Play along in time. You are scored on every note.':'Listen first, and watch where the hands go.'}
 let noMic=false,busy=false;const hush=()=>{noMic=true;if(mic)micOn()};
-async function start(){let asked=false;audio();if(pref.mode!=='listen'&&!mic&&!noMic&&!busy){busy=true;tell('Turning on the microphone…');await micOn();busy=false;asked=!mic;if(cur!=='play-s'){if(mic)micOff();return}}if(pos>=range()[3]||(pref.mode==='learn'&&si>=steps.length))reset();on=true;if(pref.mode==='listen'){if(window.FeltNative?.loud)FeltNative.loud();else{send(176,7,127);send(176,11,127)}}$('weak').hidden=true;face(true);last=performance.now();if(!asked)tell()}
+async function start(){let asked=false;audio();if(pref.mode!=='listen'&&!mic&&!noMic&&!busy&&!keysOut){busy=true;tell('Turning on the microphone…');await micOn();busy=false;asked=!mic;if(cur!=='play-s'){if(mic)micOff();return}}if(pos>=range()[3]||(pref.mode==='learn'&&si>=steps.length))reset();on=true;if(pref.mode==='listen'){if(window.FeltNative?.loud)FeltNative.loud();else{send(176,7,127);send(176,11,127)}}$('weak').hidden=true;face(true);last=performance.now();if(!asked)tell()}
 function stop(){on=false;hushAll();told='';resume=false;face(false)}
 function finish(){const[a,b]=range(),full=a===1&&b===S.bars.length-1,loop=$('loop').checked;
  if(pref.mode==='listen'){reset();if(!loop){stop();tell('That is the whole piece. Go back and choose Learn to try it.')}return}
@@ -208,7 +210,7 @@ function press(m,quiet,v){flash[m]=performance.now();if(!quiet)tone(m,2.5,v);if(
   if(n){n.hit=true;lastHit=m;if(s.n.every(n=>n.hit)){goal=s.t;si++;stepAt=performance.now()}tell()}
   else if(!quiet)judge(m)}
  else hitNear(m,.22)}
-function judge(m){if(!on||pref.mode!=='learn')return;const s=steps[si];if(!s||s.t-pos>TPB||m===lastHit&&performance.now()-stepAt<400||s.n.some(n=>n.m===m)||s.x.includes(m)||steps[si-1]?.x.includes(m))return;{if(!s.bad)wrong[barAt(s.t)]=(wrong[barAt(s.t)]||0)+1;s.bad=true;const d=s.n.find(n=>!n.hit);tell(`That was ${name(m)}. Go ${d.m>m?'higher, to the right':'lower, to the left'}: ${text(s)}`)}}
+function judge(m){if(!on||pref.mode!=='learn')return;const s=steps[si];if(!s||s.t-pos>TPB||m===lastHit&&performance.now()-stepAt<400||s.n.some(n=>n.m===m))return;{if(!s.bad)wrong[barAt(s.t)]=(wrong[barAt(s.t)]||0)+1;s.bad=true;const d=s.n.find(n=>!n.hit);tell(`That was ${name(m)}. Go ${d.m>m?'higher, to the right':'lower, to the left'}: ${text(s)}`)}}
 function hitNear(m,win){let b;for(const s of steps)for(const n of s.n)if(!n.hit&&!n.miss&&n.m===m&&Math.abs(n.t-pos)<win*now_()&&(!b||Math.abs(n.t-pos)<Math.abs(b.t-pos)))b=n;if(b)b.hit=true}
 
 // ---- microphone: ear.js says which keys were just struck, this decides what that means for the piece
@@ -227,19 +229,22 @@ async function micOn(){if(mic){mic.getTracks().forEach(t=>t.stop());mctx?.close(
 // HIT: enough for a note the piece expects now. FAINT: enough when the same move has been struck again. SURE: enough to call an unexpected note wrong, or to take a note well before it reaches the line.
 // ATONCE, SOON: HIT just after the last move, when it is still ringing
 // OVER: a struck key also sounds these many semitones higher, more quietly
-const OVER=[12,19,24,28,31,34,36],HIT=.3,FAINT=.12,SURE=.8,SOON=.5,ATONCE=.9;let again={},moved=0;
+// AGAIN: needed from a key that may still be ringing since it last counted, RING: for how many blocks. Letting go of it, or striking its neighbour, can look like a new strike
+const AGAIN=.8,RING=160,OVER=[12,19,24,28,31,34,36],HIT=.3,TRACE=.04,FAINT=.12,SURE=.8,SOON=.5,ATONCE=.9;let again={},moved=0,rang=[],fresh=0;
 function hear(p){const now=performance.now();tick++;__t.heard=tick;
  // one strike shows for two or three blocks and must count once
  const q=m=>{const x=p[m-21]||0,u=used[m];if(!u)return x;if(tick-u.t>4||x<u.p*.3){used[m]=0;return x}u.p=Math.max(u.p,x);return 0},use=m=>{used[m]={t:tick,p:p[m-21]||0}};
  const v=[];for(let m=21;m<=108;m++){v[m]=q(m);if(v[m]>.6)flash[m]=now;if(v[m]>.4&&!struck.some(x=>x.m===m&&tick-x.t<4))struck.push({m,t:tick})}while(struck.length&&tick-struck[0].t>110)struck.shift();
  if(pref.mode==='perform'){for(const s of steps)if(Math.abs(s.t-pos)<.4*now_())for(const n of s.n)if(!n.hit&&!n.miss&&v[n.m]>HIT){n.hit=true;use(n.m);v[n.m]=0}return}
  if(pref.mode!=='learn')return;
- const take=n=>{use(n.m);v[n.m]=0;press(n.m,true)};
+ const rings=n=>tick-(rang[n.m]??-1e9)<RING&&tick-fresh>4,take=n=>{if(!rings(n)||v[n.m]>AGAIN)fresh=tick;rang[n.m]=tick;use(n.m);v[n.m]=0;press(n.m,true)};
  const s=steps[si];if(!s)return;const need=s.at-pos>TPB?SURE:tick-moved<5?ATONCE:tick-moved<10?SOON:HIT;
  for(const n of s.n)if(!n.hit){const x=v[n.m];
   // only an echo of another key that was struck
   if(x<.6&&struck.some(o=>tick-o.t<5&&p[o.m-21]>x&&OVER.includes(Math.abs(o.m-n.m))&&!s.n.some(q=>q.m===o.m)))continue;
-  got[n.m]=Math.max(got[n.m]||0,x);if(x>need)take(n)}
+  got[n.m]=Math.max(got[n.m]||0,x);if(x>Math.max(need,rings(n)?AGAIN:0))take(n)}
+ // the other key of an octave hides inside the first, so a trace of it is enough. shortcut: half an octave can pass, until an ear can tell them apart
+ for(const n of s.n)if(!n.hit&&!rings(n)&&got[n.m]>TRACE&&s.n.some(o=>o.hit&&(o.m-n.m)%12===0))take(n);
  // the same chord struck again: listen harder for what is missing
  const left=s.n.filter(n=>!n.hit);
  if(left.length&&left.length<=s.n.length/2){if(again.s!==s)again={s,k:0,t:tick};if(tick-again.t>9&&s.n.some(n=>n.hit&&v[n.m]>HIT)){again.k++;again.t=tick;s.n.forEach(n=>n.hit&&v[n.m]>HIT&&use(n.m))}
@@ -247,7 +252,7 @@ function hear(p){const now=performance.now();tick++;__t.heard=tick;
   if(again.k>1&&steps[si]===s)tell(`Still listening for ${text(s)}. Play it on its own, or tap it on the screen.`)}
  if(steps[si]!==s){for(const n of s.n){use(n.m);v[n.m]=0}got=[];odd=null;moved=tick}
  if(si>=steps.length)return;
- const about=[steps[si-1],steps[si],steps[si+1]].flatMap(x=>x?[...x.n.map(n=>n.m),...x.x]:[]);
+ const about=[steps[si-1],steps[si],steps[si+1]].flatMap(x=>x?x.n.map(n=>n.m):[]);
  for(let m=21;m<=108;m++)if(v[m]>(about.some(x=>(x-m)%12===0)?.93:SURE)&&!about.includes(m)&&!odd&&!about.some(x=>OVER.includes(m-x))){odd={m,t:tick,si};use(m)}
  // give the right note a moment to arrive before calling it wrong
  if(odd&&tick-odd.t>5){if(odd.si===si&&new Set(struck.filter(x=>tick-x.t<38).map(x=>x.t>>1)).size<4)judge(odd.m);odd=null}}

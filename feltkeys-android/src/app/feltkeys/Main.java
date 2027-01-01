@@ -183,6 +183,7 @@ public class Main extends Activity {
 
   class Notes extends MidiReceiver {
     int status, first = -1;
+    final boolean[] down = new boolean[128]; // a key has to come up before it counts again: with two sounds layered, some pianos send every note twice
     @Override public void onSend(byte[] m, int off, int n, long t) {
       for (int k = off; k < off + n; k++) {
         int x = m[k] & 255;
@@ -194,7 +195,9 @@ public class Main extends Activity {
         if (first < 0) { first = x; continue; }
         final int note = first, vel = x;
         first = -1;
-        if (kind == 9 && vel > 0) ui.post(new Runnable() { @Override public void run() { web.evaluateJavascript("feltMidi(" + note + "," + vel + ")", null); } });
+        boolean again = down[note];
+        if (kind == 8 || kind == 9) down[note] = kind == 9 && vel > 0;
+        if (kind == 9 && vel > 0 && !again) ui.post(new Runnable() { @Override public void run() { web.evaluateJavascript("feltMidi(" + note + "," + vel + ")", null); } });
       }
     }
   }
