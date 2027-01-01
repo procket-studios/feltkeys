@@ -117,8 +117,8 @@ public class Main extends Activity {
   @JavascriptInterface public void night(final boolean on) {
     ui.post(new Runnable() { @Override public void run() {
       night = on;
-      getWindow().setStatusBarColor(on ? 0xff1f2883 : 0xffc4c9ff);
-      getWindow().setNavigationBarColor(on ? 0xff341674 : 0xffdecefd);
+      getWindow().setStatusBarColor(on ? 0xff121018 : 0xffececf1);
+      getWindow().setNavigationBarColor(on ? 0xff121018 : 0xffececf1);
       bars(getResources().getConfiguration());
     }});
   }

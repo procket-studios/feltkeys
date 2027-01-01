@@ -23,7 +23,7 @@
 
 ## Three ways to play
 
-- **Learn** waits for each note and corrects you.
+- **Learn** waits until every note has really been played, and corrects you.
 - **Perform** follows your tempo, loudness and pedalling, then gives you a score.
 - **Preview** plays the piece on a concert grand, or on your own digital piano.
 
@@ -33,7 +33,7 @@
 - **One hand at a time.** Practise the right hand, the left, both, or just the tune.
 - **Slow it down and loop it.** Repeat any bars at 25% to 120% speed.
 - **Bring your own music.** Open any MIDI file and play it the same way.
-- **Day and night looks**, upright or sideways.
+- **Light and dark looks**, upright or sideways.
 
 <p align="center"><img src="docs/landscape.png" alt="The keyboard filling the screen with the phone sideways" width="100%"></p>
 
@@ -59,6 +59,7 @@ Have 2.8 or older? Install the latest version once by hand, over the app you hav
 ```bash
 bash feltkeys-android/build.sh   # makes feltkeys-android/Feltkeys.apk
 bash tests/updater.sh            # checks the updater
+node tests/skip.js feltkeys      # checks that Learn never skips (needs playwright-core and Chrome)
 ```
 
 This needs a JDK and the Android SDK; the copies inside Unity's Android module work. The signing key and the music data are not in this repository, so a fresh copy will not build without them.
