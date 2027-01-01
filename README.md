@@ -10,20 +10,20 @@
 <tr>
 <td width="25%"><img src="docs/home.png" alt="The first page, with a piece to carry on with and first lessons"></td>
 <td width="25%"><img src="docs/library.png" alt="The library, with search, levels and composers"></td>
-<td width="25%"><img src="docs/piece.png" alt="A piece, with a choice of hands and of Learn, Perform or Preview"></td>
-<td width="25%"><img src="docs/play.png" alt="Notes falling onto a piano keyboard"></td>
+<td width="25%"><img src="docs/play.png" alt="Notes with finger numbers falling onto a piano keyboard"></td>
+<td width="25%"><img src="docs/style.png" alt="The Style page, with looks, colours and a live preview"></td>
 </tr>
 <tr>
 <td align="center"><b>Pick up where you left off</b></td>
 <td align="center"><b>Find your next piece</b></td>
-<td align="center"><b>Choose how to practise</b></td>
 <td align="center"><b>Follow the falling notes</b></td>
+<td align="center"><b>Make it yours</b></td>
 </tr>
 </table>
 
 ## Three ways to play
 
-- **Learn** waits until every note has really been played, and corrects you.
+- **Learn** waits until every note has really been played, chords all together, and corrects you.
 - **Perform** follows your tempo, loudness and pedalling, then gives you a score.
 - **Preview** plays the piece on a concert grand, or on your own digital piano.
 
@@ -31,9 +31,11 @@
 
 - **Hears your piano** through the microphone, or connects to a digital piano by USB.
 - **One hand at a time.** Practise the right hand, the left, both, or just the tune.
+- **Finger numbers on every piece**, worked out by the app, for your own MIDI files too.
+- **Jump to any bar** with a slider, a number or a flick.
 - **Slow it down and loop it.** Repeat any bars at 25% to 120% speed.
 - **Bring your own music.** Open any MIDI file and play it the same way.
-- **Light and dark looks**, upright or sideways.
+- **Your style.** Seven looks, any colour for each hand, note shapes, falling speed and keyboard size, upright or sideways.
 
 <p align="center"><img src="docs/landscape.png" alt="The keyboard filling the screen with the phone sideways" width="100%"></p>
 
@@ -59,7 +61,9 @@ Have 2.8 or older? Install the latest version once by hand, over the app you hav
 ```bash
 bash feltkeys-android/build.sh   # makes feltkeys-android/Feltkeys.apk
 bash tests/updater.sh            # checks the updater
-node tests/skip.js feltkeys      # checks that Learn never skips (needs playwright-core and Chrome)
+node tests/skip.js feltkeys      # checks that Learn never skips by microphone (needs playwright-core and Chrome)
+node tests/midi.js feltkeys      # checks that every MIDI note registers (needs the same)
+node tests/fingers.js            # checks the fingerings
 ```
 
 This needs a JDK and the Android SDK; the copies inside Unity's Android module work. The signing key and the music data are not in this repository, so a fresh copy will not build without them.

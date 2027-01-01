@@ -113,12 +113,14 @@ public class Main extends Activity {
     super.onDestroy();
   }
 
-  boolean night;
-  @JavascriptInterface public void night(final boolean on) {
+  boolean night = true;
+  // the page's own background for the bars around it
+  @JavascriptInterface public void paint(final String bg, final boolean on) {
     ui.post(new Runnable() { @Override public void run() {
       night = on;
-      getWindow().setStatusBarColor(on ? 0xff121018 : 0xffececf1);
-      getWindow().setNavigationBarColor(on ? 0xff121018 : 0xffececf1);
+      int c = android.graphics.Color.parseColor(bg);
+      getWindow().setStatusBarColor(c);
+      getWindow().setNavigationBarColor(c);
       bars(getResources().getConfiguration());
     }});
   }
@@ -183,7 +185,7 @@ public class Main extends Activity {
 
   class Notes extends MidiReceiver {
     int status, first = -1;
-    final boolean[] down = new boolean[128]; // a key has to come up before it counts again: with two sounds layered, some pianos send every note twice
+    final long[] struck = new long[128]; // with two sounds layered, some pianos send every note twice, at the same moment. Do not wait for the key to come up: many pianos repeat a key without saying so
     @Override public void onSend(byte[] m, int off, int n, long t) {
       for (int k = off; k < off + n; k++) {
         int x = m[k] & 255;
@@ -195,9 +197,11 @@ public class Main extends Activity {
         if (first < 0) { first = x; continue; }
         final int note = first, vel = x;
         first = -1;
-        boolean again = down[note];
-        if (kind == 8 || kind == 9) down[note] = kind == 9 && vel > 0;
-        if (kind == 9 && vel > 0 && !again) ui.post(new Runnable() { @Override public void run() { web.evaluateJavascript("feltMidi(" + note + "," + vel + ")", null); } });
+        if (kind != 9 || vel == 0) continue;
+        long at = t == 0 ? System.nanoTime() : t;
+        boolean twin = struck[note] != 0 && Math.abs(at - struck[note]) < 25000000L;
+        struck[note] = at;
+        if (!twin) ui.post(new Runnable() { @Override public void run() { web.evaluateJavascript("feltMidi(" + note + "," + vel + ")", null); } });
       }
     }
   }

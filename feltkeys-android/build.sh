@@ -8,7 +8,7 @@ SDK=${ANDROID_HOME:-$U/SDK}; JDK=${JAVA_HOME:-$U/OpenJDK}; T=$(ls -d "$SDK"/buil
 [ -f key.jks ] && [ -f key.pass ] || { echo "key.jks or key.pass is missing"; exit 1; }
 # A short folder: on Windows aapt silently leaves out files whose path is over 260 characters.
 O=$(mktemp -d); trap 'rm -rf "$O"' EXIT; mkdir -p "$O/c" "$O/assets"; cp -r ../feltkeys/. "$O/assets/"
-"$JDK/bin/javac" -nowarn -source 8 -target 8 -bootclasspath "$J" -d "$O/c" src/app/feltkeys/*.java
+"$JDK/bin/javac" -encoding UTF-8 -nowarn -source 8 -target 8 -bootclasspath "$J" -d "$O/c" src/app/feltkeys/*.java
 "$JDK/bin/java" -cp "$T/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$J" --output "$O" "$O"/c/app/feltkeys/*.class
 "$T/aapt" package -f -M AndroidManifest.xml -S res -A "$O/assets" -I "$J" -0 arsc -0 mp3 -0 woff2 -0 webp -0 jpg -F "$O/u.apk"
 (cd "$O" && "$T/aapt" add u.apk classes.dex >/dev/null)

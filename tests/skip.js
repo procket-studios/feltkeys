@@ -3,7 +3,7 @@
 const {chromium}=require('playwright-core'),http=require('http'),fs=require('fs'),path=require('path');
 const [root,V]=process.argv.slice(2);const T={html:'text/html',js:'text/javascript'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html'));fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':T[f.split('.').pop()]||'application/octet-stream'});r.end(b)})}).listen(0,'127.0.0.1');
-const KINDS=['right','fast','pedal','faint','talk','partial','back','noodle','stops'],PIECES=['l3','l5','elise','noct92','prel4','moon1','carol1','gym'];
+const KINDS=['right','fast','pedal','faint','talk','partial','back','noodle','stops','oneByOne'],PIECES=['l3','l5','elise','noct92','prel4','moon1','carol1','gym'];
 (async()=>{await new Promise(r=>srv.once('listening',r));const b=await chromium.launch({channel:'chrome'}),R={};
 const one=async kind=>{const p=await b.newPage();p.on('pageerror',e=>{console.log('PAGE ERROR',e.message);process.exitCode=1});
  await p.addInitScript(()=>{window.clock=1000;performance.now=()=>clock;let f;window.requestAnimationFrame=c=>{f=c;return 1};window.paint=()=>{const c=f;f=null;c&&c(clock)}});
@@ -16,7 +16,7 @@ const one=async kind=>{const p=await b.newPage();p.on('pageerror',e=>{console.lo
   for(const s of steps.slice(0,LAST+3))for(const n of s.n)for(const k of kind==='noodle'?[-2,-1,0,1,2]:[0])await note(n.m+k);
   const ear=Ear(),voices=[],log=[],loud=kind==='faint'?.25:1;let t=0,next=1.5,tries=0,at=-1,last=0,skipped=0,partly=0,again=0,jump=0,left=kind==='back'?8:5,ph=0;const W=[],stuck=[];
   const hit=(ms,len)=>{for(const m of ms){voices.push({b:cache[m],i:-(rnd()*.02*SR|0),v:(.35+rnd()*.55)*loud,off:len*SR,g:1});log.push([t,m])}};
-  const played=m=>log.some(e=>e[1]===m&&t-e[0]<(8));const faulty=['partial','back','noodle','stops'].includes(kind);let wait=0,done=false;
+  const played=m=>log.some(e=>e[1]===m&&t-e[0]<(kind==='oneByOne'?.6:8));const faulty=['partial','back','noodle','stops','oneByOne'].includes(kind);let wait=0,done=false,one=0;
   for(let k=0;k<2600&&!done;k++){t=k*.032;clock+=32;const si=__t.st.si;
    if(t>=next){const s=steps[Math.min(si,LAST)];if(si>LAST){done=true}
     else if(faulty&&si>=F){
@@ -24,6 +24,8 @@ const one=async kind=>{const p=await b.newPage();p.on('pageerror',e=>{console.lo
      if(left--<=0)done=true;
      else if(kind==='stops')next=t+1.6;
      else if(kind==='partial'){let q=s.n.map(n=>n.m);if(q.length<2){left++;hit(q,.6);next=t+.9;if(si>LAST-2)done=true}else{hit(q.slice(0,-1),.8);next=t+1}}
+     // the right keys, but one after another: nothing is kept, so a chord never passes
+     else if(kind==='oneByOne'){const q=s.n.map(n=>n.m);if(q.length<2){left++;hit(q,.6);next=t+.9;if(si>LAST-2)done=true}else{hit([q[(one++)%q.length]],.5);next=t+.65;left+=.7}}
      else if(kind==='back'){const q=steps[F-8+left%4];hit(q.n.map(n=>n.m),.6);next=t+.55}
      else{const ms=s.n.map(n=>n.m);hit(ms.map(m=>m+[-2,-1,1,2][rnd()*4|0]).filter(m=>!ms.includes(m)),.5);next=t+.7}
     }else{if(si===at){tries++;if(tries>1)again++;if(tries>7){stuck.push(at);done=true}}else{at=si;tries=1}
